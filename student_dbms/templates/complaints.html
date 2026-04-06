@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khiếu nại - Hệ thống quản lý điểm sinh viên</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+        }
+        
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+        
+        .complaints-list {
+            margin-top: 30px;
+        }
+        
+        .complaint-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .complaint-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .complaint-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .complaint-item p {
+            color: #555;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        
+        .status-submitted { color: #ffc107; }
+        .status-in_review { color: #17a2b8; }
+        .status-resolved { color: #28a745; }
+        .status-rejected { color: #dc3545; }
+        
+        .empty-message {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Khiếu nại / Phản hồi</h1>
+        <a href="{% url 'student_dashboard' %}">Quay lại</a>
+        <a href="{% url 'logout' %}">Đăng xuất</a>
+    </header>
+    
+    <div class="container">
+        <h2>Gửi khiếu nại hoặc phản hồi</h2>
+        
+        <div class="form-section">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="complaint_type">Loại khiếu nại:</label>
+                    <select id="complaint_type" name="complaint_type" required>
+                        <option value="">-- Chọn loại --</option>
+                        <option value="grade_appeal">Phúc khảo điểm</option>
+                        <option value="feedback">Phản hồi</option>
+                        <option value="other">Khác</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">Tiêu đề:</label>
+                    <input type="text" id="subject" name="subject" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Nội dung:</label>
+                    <textarea id="description" name="description" required></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn-submit">Gửi</button>
+                </div>
+            </form>
+        </div>
+        
+        <h2>Lịch sử khiếu nại</h2>
+        
+        {% if complaints %}
+            <div class="complaints-list">
+                {% for complaint in complaints %}
+                    <div class="complaint-item">
+                        <h3>{{ complaint.subject }}</h3>
+                        <div class="complaint-info">
+                            <div>
+                                <strong>Loại:</strong> {{ complaint.get_complaint_type_display }}
+                            </div>
+                            <div>
+                                <strong>Trạng thái:</strong> 
+                                <span class="status-{{ complaint.status }}">{{ complaint.get_status_display }}</span>
+                            </div>
+                            <div>
+                                <strong>Ngày gửi:</strong> {{ complaint.created_date|date:"d/m/Y H:i" }}
+                            </div>
+                        </div>
+                        <p><strong>Nội dung:</strong> {{ complaint.description }}</p>
+                        {% if complaint.response %}
+                            <p><strong>Phản hồi:</strong> {{ complaint.response }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-message">
+                <p>Chưa có khiếu nại nào</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

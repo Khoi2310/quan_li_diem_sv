@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xem điểm - Hệ thống quản lý điểm sinh viên</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .grade-table {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .grade-a { color: #28a745; font-weight: bold; }
+        .grade-b { color: #17a2b8; font-weight: bold; }
+        .grade-c { color: #ffc107; font-weight: bold; }
+        .grade-d { color: #fd7e14; font-weight: bold; }
+        .grade-f { color: #dc3545; font-weight: bold; }
+        
+        .status-passed { color: #28a745; }
+        .status-failed { color: #dc3545; }
+        
+        .empty-message {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Xem điểm</h1>
+        <a href="{% url 'student_dashboard' %}">Quay lại</a>
+        <a href="{% url 'logout' %}">Đăng xuất</a>
+    </header>
+    
+    <div class="container">
+        <h2>Danh sách điểm môn học</h2>
+        
+        {% if enrollments %}
+            <div class="grade-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã môn</th>
+                            <th>Tên môn học</th>
+                            <th>Điểm QT</th>
+                            <th>Điểm GK</th>
+                            <th>Điểm CK</th>
+                            <th>Điểm TB</th>
+                            <th>Xếp loại</th>
+                            <th>Kết quả</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                            {% if enrollment.grade %}
+                                <tr>
+                                    <td>{{ enrollment.course.id }}</td>
+                                    <td>{{ enrollment.course.course_name }}</td>
+                                    <td>{{ enrollment.grade.assignment_score }}</td>
+                                    <td>{{ enrollment.grade.midterm_score }}</td>
+                                    <td>{{ enrollment.grade.final_score }}</td>
+                                    <td><strong>{{ enrollment.grade.total_score|floatformat:2 }}</strong></td>
+                                    <td class="grade-{{ enrollment.grade.grade_letter|lower }}">{{ enrollment.grade.grade_letter }}</td>
+                                    <td class="status-{% if enrollment.grade.is_passed %}passed{% else %}failed{% endif %}">
+                                        {% if enrollment.grade.is_passed %}Đậu{% else %}Rớt{% endif %}
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-message">
+                <p>Chưa có dữ liệu điểm</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

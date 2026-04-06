@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách môn học - Hệ thống quản lý điểm sinh viên</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+        }
+        
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .course-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .course-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .course-card p {
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        .empty-message {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Danh sách môn học</h1>
+        <a href="{% url 'student_dashboard' %}">Quay lại</a>
+        <a href="{% url 'logout' %}">Đăng xuất</a>
+    </header>
+    
+    <div class="container">
+        <h2>Các môn học đang học</h2>
+        
+        {% if enrollments %}
+            {% for enrollment in enrollments %}
+                <div class="course-card">
+                    <h3>{{ enrollment.course.course_name }}</h3>
+                    <p><strong>Số tín chỉ:</strong> {{ enrollment.course.credits }}</p>
+                    <p><strong>Học kì:</strong> {{ enrollment.semester }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-message">
+                <p>Chưa đăng ký môn học nào</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

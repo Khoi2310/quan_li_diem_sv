@@ -1,0 +1,13 @@
+<h1>Danh sách sinh viên</h1>
+<table border="1">
+    <tr>
+        <th>Tên</th>
+        <th>Lớp</th>
+    </tr>
+    {% for s in students %}
+    <tr>
+        <td>{{ s.name }}</td>
+        <td>{{ s.class_name }}</td>
+    </tr>
+    {% endfor %}
+</table>

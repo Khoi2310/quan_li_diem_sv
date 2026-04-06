@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuyên cần - Hệ thống quản lý điểm sinh viên</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+        }
+        
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card p {
+            color: #667eea;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .attendance-table {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .status-present { color: #28a745; }
+        .status-absent { color: #dc3545; }
+        .status-late { color: #ffc107; }
+        .status-excused { color: #17a2b8; }
+        
+        .empty-message {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Chuyên cần</h1>
+        <a href="{% url 'student_dashboard' %}">Quay lại</a>
+        <a href="{% url 'logout' %}">Đăng xuất</a>
+    </header>
+    
+    <div class="container">
+        <h2>Thông tin chuyên cần</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Tổng buổi</h3>
+                <p>{{ total_sessions }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Có mặt</h3>
+                <p>{{ present_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Vắng</h3>
+                <p>{{ absent_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Đi trễ</h3>
+                <p>{{ late_count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Nghỉ có phép</h3>
+                <p>{{ excused_count }}</p>
+            </div>
+        </div>
+        
+        {% if attendance_records %}
+            <div class="attendance-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Môn học</th>
+                            <th>Trạng thái</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendance_records %}
+                            <tr>
+                                <td>{{ record.date }}</td>
+                                <td>{{ record.enrollment.course.course_name }}</td>
+                                <td class="status-{{ record.status }}">{{ record.get_status_display }}</td>
+                                <td>{{ record.reason }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-message">
+                <p>Chưa có dữ liệu chuyên cần</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
